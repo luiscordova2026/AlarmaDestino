@@ -1,5 +1,5 @@
 # Alarma Destino (Android)
-
+[![Download APK](https://img.shields.io/github/v/release/luiscordova2026/AlarmaDestino?label=Download%20APK&logo=android&color=3DDC84)](https://github.com/luiscordova2026/AlarmaDestino/releases/latest)
 App con mapa (OpenStreetMap) que hace sonar una alarma cuando te acercas a tu destino,
 usando el **geovallado del sistema** para gastar muy poca batería.
 
