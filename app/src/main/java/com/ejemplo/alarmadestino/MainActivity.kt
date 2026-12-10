@@ -1,6 +1,7 @@
 package com.ejemplo.alarmadestino
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -135,6 +136,8 @@ class MainActivity : AppCompatActivity() {
         mapa.onResume()
         miUbicacion?.enableMyLocation()   // GPS solo mientras miras el mapa
         actualizarUI()                    // por si la alarma ya sonó
+        // Sin notificaciones no hay otra forma de llegar al botón Detener
+        if (AlarmService.sonando) startActivity(Intent(this, AlarmActivity::class.java))
     }
 
     override fun onPause() {

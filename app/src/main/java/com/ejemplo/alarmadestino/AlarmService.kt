@@ -34,11 +34,17 @@ class AlarmService : Service() {
         private const val ACCION_DETENER = "detener"
         private const val DURACION_MAXIMA_MS = 5 * 60 * 1000L // se apaga sola a los 5 min
 
+        /** true mientras suena; la pantalla principal lo usa para reabrir la pantalla de alarma. */
+        @Volatile var sonando = false
+            private set
+
         fun iniciar(ctx: Context) =
             ContextCompat.startForegroundService(ctx, Intent(ctx, AlarmService::class.java))
 
-        fun detener(ctx: Context) =
+        fun detener(ctx: Context) {
+            sonando = false // ya, no al destruirse: si no, MainActivity.onResume reabriría la alarma
             ctx.startService(Intent(ctx, AlarmService::class.java).setAction(ACCION_DETENER))
+        }
     }
 
     private var reproductor: MediaPlayer? = null
@@ -60,7 +66,10 @@ class AlarmService : Service() {
             startForeground(NOTIF_ID, notificacion)
         }
 
-        if (reproductor == null) {
+        if (!sonando) {
+            sonando = true
+            // Si la app está a la vista Android lo permite; si no, lo ignora y queda la notificación
+            startActivity(Intent(this, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             sonar()
             vibrar()
             handler.postDelayed({ stopSelf() }, DURACION_MAXIMA_MS)
@@ -137,6 +146,7 @@ class AlarmService : Service() {
     }
 
     override fun onDestroy() {
+        sonando = false
         handler.removeCallbacksAndMessages(null)
         reproductor?.run { try { stop() } catch (_: Exception) {}; release() }
         reproductor = null

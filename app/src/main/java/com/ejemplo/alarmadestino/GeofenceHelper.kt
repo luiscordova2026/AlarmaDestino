@@ -1,9 +1,12 @@
 package com.ejemplo.alarmadestino
 
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.Geofence
 import com.google.android.gms.location.GeofencingRequest
 import com.google.android.gms.location.LocationServices
@@ -56,5 +59,25 @@ object GeofenceHelper {
     fun desactivar(ctx: Context) {
         Prefs.setActiva(ctx, false)
         LocationServices.getGeofencingClient(ctx).removeGeofences(pendingIntent(ctx))
+    }
+
+    /** Avisa que la zona se perdió, para que nadie confíe en una alarma que ya no existe. */
+    @SuppressLint("MissingPermission") // sin permiso de notificaciones Android la descarta sin error
+    fun avisarCancelada(ctx: Context, motivo: String) {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(
+            NotificationChannel("avisos", "Avisos", NotificationManager.IMPORTANCE_DEFAULT)
+        )
+        val abrir = PendingIntent.getActivity(
+            ctx, 2, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+        )
+        nm.notify(2, NotificationCompat.Builder(ctx, "avisos")
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle("Alarma de destino cancelada")
+            .setContentText(motivo)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(motivo))
+            .setContentIntent(abrir)
+            .setAutoCancel(true)
+            .build())
     }
 }

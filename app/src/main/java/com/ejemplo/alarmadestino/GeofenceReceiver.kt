@@ -16,6 +16,10 @@ class GeofenceReceiver : BroadcastReceiver() {
         if (evento.hasError()) {
             Log.w("AlarmaDestino", "Error de geovallado: " +
                 GeofenceStatusCodes.getStatusCodeString(evento.errorCode))
+            // Ej.: ubicación apagada. Play Services ya borró la zona: no seguir mostrándola activa
+            GeofenceHelper.desactivar(context)
+            GeofenceHelper.avisarCancelada(context,
+                "Se apagó la ubicación del teléfono. Enciéndela y vuelve a activar la alarma.")
             return
         }
 
